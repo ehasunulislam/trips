@@ -79,7 +79,7 @@ export const loginUserApi = async (payload: TLoginFormValues) => {
 };
 
 
-//  Forgot Password - OTP পাঠানো
+//  Forgot Password - OTP send
 export const forgotPasswordApi = async (payload: { email: string }) => {
   const res = await fetch(`${API_URL}/auth/forgot-password`, {
     method: "POST",
@@ -91,7 +91,7 @@ export const forgotPasswordApi = async (payload: { email: string }) => {
   return data;
 };
 
-//  Forgot Password OTP ভেরিফাই করা
+//  Forgot Password OTP Verify
 export const verifyForgotOtpApi = async (payload: { email: string; otp: string }) => {
   const res = await fetch(`${API_URL}/auth/verify-forgot-otp`, {
     method: "POST",
@@ -103,7 +103,7 @@ export const verifyForgotOtpApi = async (payload: { email: string; otp: string }
   return data;
 };
 
-//  নতুন পাসওয়ার্ড সেট করা
+//  Reset Password
 export const resetPasswordApi = async (payload: {
   email: string;
   newPassword: string;
@@ -116,5 +116,22 @@ export const resetPasswordApi = async (payload: {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to reset password");
+  return data;
+};
+
+
+// Google Login 
+export const googleLoginApi = async (idToken: string) => {
+  const res = await fetch(`${API_URL}/auth/google-login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include", 
+    body: JSON.stringify({ idToken }),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Google login failed");
+  }
   return data;
 };
