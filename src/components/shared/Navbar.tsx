@@ -102,7 +102,7 @@ const Navbar = () => {
         {/* Right: Login & Register Buttons */}
         <div className="navbar-end gap-2 sm:gap-3">
           <Link
-            href="/login"
+            href="/Login"
             className="btn btn-sm sm:btn-md btn-outline border-white text-white hover:border-white hover:bg-white hover:text-[#0174B7]"
           >
             Login
