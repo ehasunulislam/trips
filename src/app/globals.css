@@ -25,3 +25,21 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+.hero-car-swiper .swiper-pagination {
+  bottom: 4px !important;
+}
+.hero-car-swiper .swiper-pagination-bullet {
+  background: #94a3b8;
+  opacity: 0.5;
+  width: 8px;
+  height: 8px;
+  transition: all 0.35s ease;
+}
+.hero-car-swiper .swiper-pagination-bullet-active {
+  background: #0174b7;
+  opacity: 1;
+  width: 26px;
+  border-radius: 9999px;
+}
