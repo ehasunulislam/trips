@@ -179,7 +179,7 @@ const LoginPage = () => {
                     Password
                   </label>
                   <Link
-                    href="/forgot-password"
+                    href="/ForgotPassword"
                     className="text-xs font-semibold text-[#0174B7] hover:underline"
                   >
                     Forgot password?

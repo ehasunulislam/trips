@@ -77,3 +77,44 @@ export const loginUserApi = async (payload: TLoginFormValues) => {
 
   return data;
 };
+
+
+//  Forgot Password - OTP পাঠানো
+export const forgotPasswordApi = async (payload: { email: string }) => {
+  const res = await fetch(`${API_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to send OTP");
+  return data;
+};
+
+//  Forgot Password OTP ভেরিফাই করা
+export const verifyForgotOtpApi = async (payload: { email: string; otp: string }) => {
+  const res = await fetch(`${API_URL}/auth/verify-forgot-otp`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Invalid or expired OTP");
+  return data;
+};
+
+//  নতুন পাসওয়ার্ড সেট করা
+export const resetPasswordApi = async (payload: {
+  email: string;
+  newPassword: string;
+  confirmPassword: string;
+}) => {
+  const res = await fetch(`${API_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to reset password");
+  return data;
+};

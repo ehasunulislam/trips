@@ -12,12 +12,14 @@ import {
   ShieldCheck,
   Clock,
 } from "lucide-react";
-import { verifyEmailOtpApi } from "@/service/auth.service";
+import { verifyEmailOtpApi, verifyForgotOtpApi } from "@/service/auth.service";
 
 const VerifyOtpContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
+  const type = searchParams.get("type") || "register"; // "register" অথবা "forgot"
+  const isForgotFlow = type === "forgot";
 
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [timeLeft, setTimeLeft] = useState(300);
@@ -26,10 +28,10 @@ const VerifyOtpContent = () => {
 
   useEffect(() => {
     if (!email) {
-      toast.error("Email not found. Please register first.");
-      router.push("/register");
+      toast.error("Email not found. Please try again.");
+      router.push(isForgotFlow ? "/ForgotPassword" : "/Register");
     }
-  }, [email, router]);
+  }, [email, isForgotFlow, router]);
 
   useEffect(() => {
     if (timeLeft <= 0) return;
@@ -96,30 +98,37 @@ const VerifyOtpContent = () => {
 
     try {
       setIsLoading(true);
-      const res = await verifyEmailOtpApi({ email, otp: otpCode });
 
-      if (res.data?.accessToken) {
-        localStorage.setItem("accessToken", res.data.accessToken);
-        localStorage.setItem("user", JSON.stringify(res.data.user));
+      if (isForgotFlow) {
+        // Forgot Password OTP ফ্লো
+        const res = await verifyForgotOtpApi({ email, otp: otpCode });
+        toast.success(res.message || "OTP verified! Set your new password.", {
+          id: loadingToast,
+        });
+        router.push(`/ResetPassword?email=${encodeURIComponent(email)}`);
+      } else {
+        // Registration OTP ফ্লো
+        const res = await verifyEmailOtpApi({ email, otp: otpCode });
+
+        if (res.data?.accessToken) {
+          localStorage.setItem("accessToken", res.data.accessToken);
+          localStorage.setItem("user", JSON.stringify(res.data.user));
+        }
+
+        toast.success(res.message || "Email verified & account created!", {
+          id: loadingToast,
+        });
+
+        router.push("/");
+        router.refresh();
       }
-
-      toast.success(res.message || "Email verified & account created!", {
-        id: loadingToast,
-      });
-
-      router.push("/");
-      router.refresh();
     } catch (error: unknown) {
       const message =
         error instanceof Error
           ? error.message
-          : typeof error === "object" && error !== null && "message" in error
-            ? String(error.message)
-            : "Invalid or expired OTP!";
+          : "Invalid or expired OTP!";
 
-      toast.error(message, {
-        id: loadingToast,
-      });
+      toast.error(message, { id: loadingToast });
     } finally {
       setIsLoading(false);
     }
@@ -164,8 +173,9 @@ const VerifyOtpContent = () => {
               Secure Account <span className="text-[#38BDF8]">Verification</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              We protect your account with fast one-time password verification
-              before activating your booking or driver dashboard.
+              {isForgotFlow
+                ? "Verify the 6-digit security code sent to your inbox to proceed with resetting your password."
+                : "We protect your account with fast one-time password verification before activating your dashboard."}
             </p>
           </div>
 
@@ -200,15 +210,15 @@ const VerifyOtpContent = () => {
             </div>
 
             <span className="mt-5 inline-block rounded-full bg-[#0174B7]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#0174B7] uppercase">
-              EMAIL VERIFICATION
+              {isForgotFlow ? "PASSWORD RESET OTP" : "EMAIL VERIFICATION"}
             </span>
             <h1 className="mt-3 text-2xl font-extrabold text-[#041A2A] sm:text-3xl">
-              Verify your email
+              {isForgotFlow ? "Enter reset OTP" : "Verify your email"}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
               We&apos;ve sent a 6-digit verification code to{" "}
               <span className="font-semibold text-[#041A2A]">{email}</span>.
-              Please enter it below to complete your registration.
+              Please enter it below to continue.
             </p>
 
             <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
@@ -251,13 +261,15 @@ const VerifyOtpContent = () => {
               <button
                 type="submit"
                 disabled={isLoading || timeLeft <= 0}
-                className="btn w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94] disabled:bg-[#0174B7]/60"
+                className="btn h-12 w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94] disabled:bg-[#0174B7]/60"
               >
                 {isLoading ? (
                   <span className="loading loading-spinner loading-sm" />
                 ) : (
                   <>
-                    Verify &amp; Create Account
+                    {isForgotFlow
+                      ? "Verify & Reset Password"
+                      : "Verify & Create Account"}
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -266,11 +278,11 @@ const VerifyOtpContent = () => {
 
             <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5 text-sm">
               <Link
-                href="/Register"
+                href={isForgotFlow ? "/ForgotPassword" : "/Register"}
                 className="inline-flex items-center gap-1.5 font-semibold text-slate-600 transition hover:text-[#0174B7]"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back to Register
+                {isForgotFlow ? "Back to Forgot Password" : "Back to Register"}
               </Link>
             </div>
           </div>
@@ -282,7 +294,13 @@ const VerifyOtpContent = () => {
 
 const VerifyOtpPage = () => {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><span className="loading loading-spinner loading-lg text-[#0174B7]" /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <span className="loading loading-spinner loading-lg text-[#0174B7]" />
+        </div>
+      }
+    >
       <VerifyOtpContent />
     </Suspense>
   );
