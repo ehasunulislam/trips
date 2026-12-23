@@ -3,14 +3,72 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Car } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import toast from "react-hot-toast";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  Car,
+} from "lucide-react";
+import { loginSchema, TLoginFormValues } from "@/validation/auth.validation";
+import { loginUserApi } from "@/service/auth.service";
+
 
 const LoginPage = () => {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<TLoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (values: TLoginFormValues) => {
+    const loadingToast = toast.loading("Signing in...");
+
+    try {
+      setIsLoading(true);
+      const res = await loginUserApi(values);
+
+      if (res.data?.accessToken) {
+        localStorage.setItem("accessToken", res.data.accessToken);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+      }
+
+      toast.success(res.message || "User logged in successfully!", {
+        id: loadingToast,
+      });
+
+      router.push("/");
+      router.refresh();
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "Invalid email or password!";
+
+      toast.error(message, {
+        id: loadingToast,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section className="relative flex min-h-[calc(100vh-80px)] items-center justify-center bg-linear-to-br from-[#F4F8FF] via-[#E8EEFA] to-[#DCE7FA] px-3 py-12 sm:px-6 lg:px-15">
-      {/* Decorative Background Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-10 left-10 h-72 w-72 rounded-full bg-[#0174B7]/10 blur-3xl"
@@ -20,11 +78,8 @@ const LoginPage = () => {
         className="pointer-events-none absolute right-10 bottom-10 h-80 w-80 rounded-full bg-[#38BDF8]/15 blur-3xl"
       />
 
-      {/* Main Split Card Container */}
       <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white shadow-[0_24px_60px_rgba(4,26,42,0.12)] lg:grid-cols-12">
-        {/* Left Side: Brand Showcase Panel (#041A2A & #0174B7) */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-[#041A2A] via-[#062842] to-[#0174B7] p-10 text-white lg:col-span-5 lg:flex">
-          {/* Subtle Background Pattern */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-15"
@@ -35,7 +90,6 @@ const LoginPage = () => {
             }}
           />
 
-          {/* Top Brand Logo */}
           <div className="relative z-10">
             <Link href="/" className="inline-block">
               <Image
@@ -56,7 +110,6 @@ const LoginPage = () => {
             </p>
           </div>
 
-          {/* Center Car Illustration */}
           <div className="relative z-10 my-6 flex items-center justify-center">
             <div className="relative h-44 w-full">
               <Image
@@ -68,7 +121,6 @@ const LoginPage = () => {
             </div>
           </div>
 
-          {/* Bottom Trust Feature Pills */}
           <div className="relative z-10 space-y-3 border-t border-white/15 pt-6 text-xs text-slate-200">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-[#38BDF8]" />
@@ -81,10 +133,9 @@ const LoginPage = () => {
           </div>
         </div>
 
-        {/* Right Side: Clean Login Form */}
+        {/* Right Side */}
         <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-7 lg:p-12">
           <div className="mx-auto w-full max-w-md">
-            {/* Heading */}
             <div>
               <span className="inline-block rounded-full bg-[#0174B7]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#0174B7] uppercase">
                 Account Login
@@ -97,8 +148,7 @@ const LoginPage = () => {
               </p>
             </div>
 
-            {/* Form (UI Only) */}
-            <form onSubmit={(e) => e.preventDefault()} className="mt-7 space-y-5">
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5">
               {/* Email Field */}
               <div>
                 <label className="mb-1.5 block text-sm font-semibold text-[#0A0F1C]">
@@ -110,10 +160,16 @@ const LoginPage = () => {
                   </span>
                   <input
                     type="email"
+                    {...register("email")}
                     placeholder="you@example.com"
                     className="input input-bordered w-full rounded-xl border-slate-300 bg-slate-50/60 pl-11 text-sm text-[#0A0F1C] placeholder-slate-400 transition focus:border-[#0174B7] focus:bg-white focus:outline-none"
                   />
                 </div>
+                {errors.email && (
+                  <p className="mt-1 text-xs font-medium text-red-500">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
               {/* Password Field with Show/Hide Toggle */}
@@ -135,6 +191,7 @@ const LoginPage = () => {
                   </span>
                   <input
                     type={showPassword ? "text" : "password"}
+                    {...register("password")}
                     placeholder="Enter your password"
                     className="input input-bordered w-full rounded-xl border-slate-300 bg-slate-50/60 pr-11 pl-11 text-sm text-[#0A0F1C] placeholder-slate-400 transition focus:border-[#0174B7] focus:bg-white focus:outline-none"
                   />
@@ -151,6 +208,11 @@ const LoginPage = () => {
                     )}
                   </button>
                 </div>
+                {errors.password && (
+                  <p className="mt-1 text-xs font-medium text-red-500">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
 
               {/* Remember Me Checkbox */}
@@ -167,10 +229,17 @@ const LoginPage = () => {
               {/* Primary Submit Button */}
               <button
                 type="submit"
-                className="btn w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94]"
+                disabled={isLoading}
+                className="btn w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94] disabled:bg-[#0174B7]/60"
               >
-                Sign In
-                <ArrowRight className="h-4 w-4" />
+                {isLoading ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <>
+                    Sign In
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
 
@@ -179,12 +248,12 @@ const LoginPage = () => {
               OR CONTINUE WITH
             </div>
 
-            {/* Google OAuth Button (Matches your backend Google Login) */}
+            {/* Google OAuth Button (UI ready for later) */}
             <button
               type="button"
+              onClick={() => toast("Google login will be connected soon!")}
               className="btn btn-outline w-full rounded-xl border-slate-300 bg-white text-sm font-semibold text-[#0A0F1C] transition hover:border-[#0174B7] hover:bg-slate-50 hover:text-[#0174B7]"
             >
-              {/* Official Google Multi-Color SVG */}
               <svg className="h-5 w-5" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"

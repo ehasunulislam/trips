@@ -13,7 +13,13 @@ export const registerSchema = z
     path: ["confirmPassword"],
   });
 
+  export const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
 export type TRegisterFormValues = z.infer<typeof registerSchema>;
+export type TLoginFormValues = z.infer<typeof loginSchema>;
 
 export interface IVerifyOtpPayload {
   email: string;
