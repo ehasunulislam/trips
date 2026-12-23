@@ -108,7 +108,7 @@ const Navbar = () => {
             Login
           </Link>
           <Link
-            href="/register"
+            href="/Register"
             className="btn btn-sm sm:btn-md border-none bg-white text-[#0174B7] hover:bg-gray-100"
           >
             Register

@@ -210,7 +210,7 @@ const LoginPage = () => {
             <p className="mt-7 text-center text-sm text-slate-600">
               Don&apos;t have an account yet?{" "}
               <Link
-                href="/register"
+                href="/Register"
                 className="font-bold text-[#0174B7] hover:underline"
               >
                 Create an account
