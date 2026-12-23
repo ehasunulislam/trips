@@ -43,7 +43,7 @@ const heroCars = [
 
 const HeroSection = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F8FF] via-[#E8EEFA] to-[#DCE7FA] py-14 sm:py-20 lg:py-24">
+    <section className="relative overflow-hidden bg-linear-to-br from-[#F4F8FF] via-[#E8EEFA] to-[#DCE7FA] py-14 sm:py-20 lg:py-24">
       {/* Subtle Background Grid Texture */}
       <div
         aria-hidden="true"
@@ -62,7 +62,7 @@ const HeroSection = () => {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 h-[450px] w-[450px] rounded-full bg-[#38BDF8]/15 blur-3xl"
+        className="pointer-events-none absolute right-0 bottom-0 h-112.5 w-112.5 rounded-full bg-[#38BDF8]/15 blur-3xl"
       />
 
       {/* Main Container (Same horizontal alignment: px-3 sm:px-6 lg:px-15) */}
@@ -78,7 +78,7 @@ const HeroSection = () => {
 
             {/* Main Headline */}
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.12] tracking-tight text-[#041A2A] sm:text-5xl lg:text-[60px]">
-              <span className="bg-gradient-to-r from-[#0174B7] to-[#0284C7] bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-[#0174B7] to-[#0284C7] bg-clip-text text-transparent">
                 Easy
               </span>{" "}
               Rentals,
@@ -158,7 +158,7 @@ const HeroSection = () => {
             {/* Circular Glass Stage Behind Car */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 flex h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/40 shadow-[0_20px_60px_rgba(1,116,183,0.12)] backdrop-blur-md sm:h-[400px] sm:w-[400px] lg:h-[430px] lg:w-[430px]"
+              className="pointer-events-none absolute top-1/2 left-1/2 flex h-75 w-75 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-white/40 shadow-[0_20px_60px_rgba(1,116,183,0.12)] backdrop-blur-md sm:h-100 sm:w-100 lg:h-107.5 lg:w-107.5"
             >
               {/* Inner Dashed Accent Ring */}
               <div className="h-[82%] w-[82%] rounded-full border border-dashed border-[#0174B7]/30" />
@@ -199,7 +199,7 @@ const HeroSection = () => {
                 <SwiperSlide key={car.id}>
                   <div className="flex flex-col items-center justify-center pt-4 pb-2">
                     {/* Car Image */}
-                    <div className="relative h-[210px] w-full max-w-[520px] sm:h-[280px] lg:h-[310px]">
+                    <div className="relative h-52.5 w-full max-w-130 sm:h-70 lg:h-77.5">
                       <Image
                         src={car.image}
                         alt={car.name}

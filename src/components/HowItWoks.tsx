@@ -1,4 +1,4 @@
-import { steps } from "@/data/HowItWorks";
+import { steps } from "@/data/HowItWorks.data";
 
 const HowItWorks = () => {
   return (
