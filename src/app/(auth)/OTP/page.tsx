@@ -1,23 +1,36 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 import {
   KeyRound,
   ArrowRight,
   ArrowLeft,
   ShieldCheck,
   Clock,
-  RotateCcw,
 } from "lucide-react";
+import { verifyEmailOtpApi } from "@/service/auth.service";
 
-const VerifyOtpPage = () => {
+const VerifyOtpContent = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
+
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
-  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes (300s matching Redis EX: 300)
+  const [timeLeft, setTimeLeft] = useState(300);
+  const [isLoading, setIsLoading] = useState(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // 5-Minute Countdown Timer for UI
+  useEffect(() => {
+    if (!email) {
+      toast.error("Email not found. Please register first.");
+      router.push("/register");
+    }
+  }, [email, router]);
+
   useEffect(() => {
     if (timeLeft <= 0) return;
     const timer = setInterval(() => {
@@ -32,7 +45,6 @@ const VerifyOtpPage = () => {
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
-  // Handle single digit input & auto-focus next box
   const handleOtpChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
     const newOtp = [...otp];
@@ -44,7 +56,6 @@ const VerifyOtpPage = () => {
     }
   };
 
-  // Handle Backspace to move focus backward
   const handleOtpKeyDown = (
     index: number,
     e: React.KeyboardEvent<HTMLInputElement>
@@ -54,7 +65,6 @@ const VerifyOtpPage = () => {
     }
   };
 
-  // Handle full 6-digit OTP paste
   const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const pastedData = e.clipboardData
@@ -73,15 +83,50 @@ const VerifyOtpPage = () => {
     inputRefs.current[nextIndex]?.focus();
   };
 
-  const handleResendReset = () => {
-    setOtp(["", "", "", "", "", ""]);
-    setTimeLeft(300);
-    inputRefs.current[0]?.focus();
+  const handleVerifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const otpCode = otp.join("");
+
+    if (otpCode.length !== 6) {
+      toast.error("Please enter the complete 6-digit OTP code.");
+      return;
+    }
+
+    const loadingToast = toast.loading("Verifying your OTP...");
+
+    try {
+      setIsLoading(true);
+      const res = await verifyEmailOtpApi({ email, otp: otpCode });
+
+      if (res.data?.accessToken) {
+        localStorage.setItem("accessToken", res.data.accessToken);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+      }
+
+      toast.success(res.message || "Email verified & account created!", {
+        id: loadingToast,
+      });
+
+      router.push("/");
+      router.refresh();
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "message" in error
+            ? String(error.message)
+            : "Invalid or expired OTP!";
+
+      toast.error(message, {
+        id: loadingToast,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <section className="relative flex min-h-[calc(100vh-80px)] items-center justify-center bg-linear-to-br from-[#F4F8FF] via-[#E8EEFA] to-[#DCE7FA] px-3 py-12 sm:px-6 lg:px-15">
-      {/* Decorative Background Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-10 left-10 h-72 w-72 rounded-full bg-[#0174B7]/10 blur-3xl"
@@ -91,11 +136,9 @@ const VerifyOtpPage = () => {
         className="pointer-events-none absolute right-10 bottom-10 h-80 w-80 rounded-full bg-[#38BDF8]/15 blur-3xl"
       />
 
-      {/* Main Split Card Container */}
       <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white shadow-[0_24px_60px_rgba(4,26,42,0.12)] lg:grid-cols-12">
-        {/* Left Side: Dark Navy/Blue Gradient Panel */}
+        {/* Left Panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-[#041A2A] via-[#062842] to-[#0174B7] p-10 text-white lg:col-span-5 lg:flex">
-          {/* Subtle Dotted Pattern */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-15"
@@ -106,7 +149,6 @@ const VerifyOtpPage = () => {
             }}
           />
 
-          {/* Top Brand Logo & Copy */}
           <div className="relative z-10">
             <Link href="/" className="inline-block">
               <Image
@@ -127,7 +169,6 @@ const VerifyOtpPage = () => {
             </p>
           </div>
 
-          {/* Center Car Visual */}
           <div className="relative z-10 my-6 flex items-center justify-center">
             <div className="relative h-44 w-full">
               <Image
@@ -139,7 +180,6 @@ const VerifyOtpPage = () => {
             </div>
           </div>
 
-          {/* Bottom Trust Feature Pills */}
           <div className="relative z-10 space-y-3 border-t border-white/15 pt-6 text-xs text-slate-200">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#38BDF8]" />
@@ -152,15 +192,13 @@ const VerifyOtpPage = () => {
           </div>
         </div>
 
-        {/* Right Side: OTP Input Form */}
+        {/* Right Form Panel */}
         <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-7 lg:p-12">
           <div className="mx-auto w-full max-w-md">
-            {/* Top Icon Badge */}
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0174B7]/10 text-[#0174B7]">
               <KeyRound className="h-6 w-6" />
             </div>
 
-            {/* Pill Badge & Heading */}
             <span className="mt-5 inline-block rounded-full bg-[#0174B7]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#0174B7] uppercase">
               EMAIL VERIFICATION
             </span>
@@ -168,11 +206,11 @@ const VerifyOtpPage = () => {
               Verify your email
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              We&apos;ve sent a 6-digit verification code to your email address.
+              We&apos;ve sent a 6-digit verification code to{" "}
+              <span className="font-semibold text-[#041A2A]">{email}</span>.
               Please enter it below to complete your registration.
             </p>
 
-            {/* Live Countdown Badge */}
             <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
               <Clock className="h-3.5 w-3.5 text-[#0174B7]" />
               <span>Code expires in:</span>
@@ -185,9 +223,7 @@ const VerifyOtpPage = () => {
               </span>
             </div>
 
-            {/* Form (UI Only) */}
-            <form onSubmit={(e) => e.preventDefault()} className="mt-7 space-y-6">
-              {/* 6 Individual Digit Input Boxes */}
+            <form onSubmit={handleVerifySubmit} className="mt-7 space-y-6">
               <div>
                 <label className="mb-2.5 block text-xs font-bold tracking-wider text-slate-500 uppercase">
                   Enter 6-Digit OTP
@@ -212,18 +248,23 @@ const VerifyOtpPage = () => {
                 </div>
               </div>
 
-              {/* Verify Button */}
               <button
                 type="submit"
-                className="btn w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94]"
+                disabled={isLoading || timeLeft <= 0}
+                className="btn w-full rounded-xl border-none bg-[#0174B7] text-base font-semibold text-white shadow-lg shadow-[#0174B7]/25 transition hover:bg-[#015d94] disabled:bg-[#0174B7]/60"
               >
-                Verify &amp; Create Account
-                <ArrowRight className="h-4 w-4" />
+                {isLoading ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <>
+                    Verify &amp; Create Account
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
 
-            {/* Resend Code & Back Link */}
-            <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-5 text-sm sm:flex-row">
+            <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5 text-sm">
               <Link
                 href="/Register"
                 className="inline-flex items-center gap-1.5 font-semibold text-slate-600 transition hover:text-[#0174B7]"
@@ -231,20 +272,19 @@ const VerifyOtpPage = () => {
                 <ArrowLeft className="h-4 w-4" />
                 Back to Register
               </Link>
-
-              <button
-                type="button"
-                onClick={handleResendReset}
-                className="inline-flex cursor-pointer items-center gap-1.5 font-bold text-[#0174B7] transition hover:underline"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Resend OTP
-              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
+  );
+};
+
+const VerifyOtpPage = () => {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><span className="loading loading-spinner loading-lg text-[#0174B7]" /></div>}>
+      <VerifyOtpContent />
+    </Suspense>
   );
 };
 
