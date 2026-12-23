@@ -65,7 +65,7 @@ export const loginUserApi = async (payload: TLoginFormValues) => {
     headers: {
       "Content-Type": "application/json",
     },
-    credentials: "include", // ব্যাকএন্ডের httpOnly aToken ও rToken কুকি সেভ করার জন্য
+    credentials: "include", 
     body: JSON.stringify(payload),
   });
 
