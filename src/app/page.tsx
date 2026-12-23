@@ -1,3 +1,4 @@
+import FaqSection from "@/components/FaqSection";
 import HeroSection from "@/components/HeroSection";
 import HowItWorks from "@/components/HowItWoks";
 import NewsletterSection from "@/components/NewsletterSection";
@@ -12,6 +13,7 @@ export default function Home() {
       <HowItWorks />
       <WhyChooseUs />
       <NewsletterSection />
+      <FaqSection />
     </div>
   );
 }
